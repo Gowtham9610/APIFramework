@@ -2,18 +2,25 @@
 import requests
 
 def test_get_products():
-    response = requests.get("https://dummyjson.com/products?limit=5")
-    data = dict(response.json())
+    response = requests.get("https://dummyjson.com/products?limit=5",timeout=10)
+    unique_id = set()
     assert response.status_code == 200
+    data = dict(response.json())
+
     assert "products"in data.keys() ,"products not found"
     assert isinstance(data["products"],list)
     assert len(data["products"]) == 5 ,"not 5 records"
     #print(data["products"][0].keys())
     for i in range(len(data["products"])):
+        unique_id.add(data["products"][i]["id"])
         assert "id" in data["products"][i].keys()
         assert "title" in data["products"][i].keys()
         assert "price" in data["products"][i].keys()
         assert data["products"][i]["price"] > 0
+        assert response.headers["Content-Type"] == "application/json; charset=utf-8"
+    assert len(unique_id) == 5 ,"there are duplicates or missing id"
+
+    
 
 
 
