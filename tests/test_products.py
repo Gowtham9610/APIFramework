@@ -1,8 +1,11 @@
 
 import requests
+from core import api_client
 
 def test_get_products():
-    response = requests.get("https://dummyjson.com/products?limit=5",timeout=10)
+    client = api_client.APIClient("https://dummyjson.com")
+    response = client.get("/products", params={"limit": 5})
+    print(response.json())
     unique_id = set()
     assert response.status_code == 200
     data = dict(response.json())
